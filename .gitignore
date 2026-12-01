@@ -1,0 +1,24 @@
+# Build output
+bin/
+build/
+x64/
+.vs/
+
+# Visual Studio user files
+*.user
+*.suo
+*.VC.db
+*.opendb
+*.pdb
+
+# Runtime save files
+*.bin
+voxel_life_save.bin
+savetest.bin
+
+# Logs
+*.log
+
+# OS junk
+Thumbs.db
+.DS_Store
