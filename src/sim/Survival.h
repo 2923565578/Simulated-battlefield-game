@@ -1,56 +1,19 @@
 #pragma once
 
+// 一句话：玩家生存状态，只保留血量、击退和受击反馈（精简后去掉了饥饿、耐力、资源等）
 struct Survival {
-    static constexpr float MAX_HEALTH = 100.0f;
+    static constexpr float MAX_HEALTH = 100.0f; // 满血
 
-    float health = MAX_HEALTH;
-    float hunger = 100.0f;
-    float stamina = 100.0f;
+    float health = MAX_HEALTH; // 当前血量
+    float knockback = 0.0f;    // 击退距离
+    float hurtFlash = 0.0f;    // 受击红屏闪烁计时
+    bool dead = false;         // 是否已死亡
 
-    int wood = 0;
-    int stone = 0;
-    int meat = 0;
-    int hide = 0;
+    float m_pendingDamage = 0.0f; // 还没被消费的累计伤害
 
-    int weaponTier = 0; // 0 hand, 1 stone axe, 2 stone spear
-    int armor = 0;      // 0..3, each point blocks 15% damage
-
-    float hurtFlash = 0.0f;
-    float eatCooldown = 0.0f;
-    float knockback = 0.0f; // outward push requested by the last hit
-
-    bool dead = false;
-
-    // Damage taken since the game last read it, used for combat feedback.
-    float consumeDamage();
-
-    void update(float deltaSeconds, bool sprinting);
-    void damage(float amount);
-    void heal(float amount);
-
-    bool eat();
-    void spendStamina(float amount);
-    bool hasStamina() const { return stamina > 1.0f; }
-
-    float attackDamage() const { return 16.0f + static_cast<float>(weaponTier) * 9.0f; }
-    float attackReach() const { return 4.2f + static_cast<float>(weaponTier) * 0.45f; }
-    float damageMultiplier() const { return 1.0f - static_cast<float>(armor) * 0.15f; }
-
-    const char* weaponName() const;
-
-    bool craftWeapon();
-    bool craftArmor();
-    int weaponCostStone() const;
-    int weaponCostHide() const;
-    int armorCostHide() const;
-
-    void addWood(int amount);
-    void addStone(int amount);
-    void addMeat(int amount);
-    void addHide(int amount);
-
-    void respawn();
-
-private:
-    float m_pendingDamage = 0.0f;
+    void update(float deltaSeconds); // 每帧更新状态
+    void damage(float amount);       // 扣血
+    void heal(float amount);         // 回血
+    float consumeDamage();           // 取出并清空累计伤害
+    void respawn();                  // 复活，状态重置
 };

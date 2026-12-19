@@ -120,12 +120,10 @@
     <ClCompile Include="src\render\Renderer.cpp" />
     <ClCompile Include="src\sim\Entity.cpp" />
     <ClCompile Include="src\sim\GameTime.cpp" />
-    <ClCompile Include="src\sim\SaveGame.cpp" />
     <ClCompile Include="src\sim\Survival.cpp" />
     <ClCompile Include="src\world\Block.cpp" />
     <ClCompile Include="src\world\Chunk.cpp" />
     <ClCompile Include="src\world\ChunkMesher.cpp" />
-    <ClCompile Include="src\world\VillageGen.cpp" />
     <ClCompile Include="src\world\World.cpp" />
     <ClCompile Include="src\world\WorldGen.cpp" />
   </ItemGroup>
@@ -143,13 +141,10 @@
     <ClInclude Include="src\render\Renderer.h" />
     <ClInclude Include="src\sim\Entity.h" />
     <ClInclude Include="src\sim\GameTime.h" />
-    <ClInclude Include="src\sim\SaveGame.h" />
-    <ClInclude Include="src\sim\Settlement.h" />
     <ClInclude Include="src\sim\Survival.h" />
     <ClInclude Include="src\world\Block.h" />
     <ClInclude Include="src\world\Chunk.h" />
     <ClInclude Include="src\world\ChunkMesher.h" />
-    <ClInclude Include="src\world\VillageGen.h" />
     <ClInclude Include="src\world\World.h" />
     <ClInclude Include="src\world\WorldGen.h" />
   </ItemGroup>

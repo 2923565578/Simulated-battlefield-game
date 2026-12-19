@@ -11,6 +11,9 @@ x64/
 *.opendb
 *.pdb
 
+# Compiled binaries
+*.exe
+
 # Runtime save files
 *.bin
 voxel_life_save.bin
@@ -18,6 +21,9 @@ savetest.bin
 
 # Logs
 *.log
+
+# Editor / machine-specific config
+.vscode/
 
 # OS junk
 Thumbs.db

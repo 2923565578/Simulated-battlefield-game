@@ -9,11 +9,13 @@
 
 namespace {
 
+// 一个方块面：法线 + 四个角坐标（单位立方体中心在原点）
 struct FaceDef {
     glm::vec3 normal;
     glm::vec3 corners[4];
 };
 
+// 立方体六个面的定义
 const FaceDef kFaces[6] = {
     {{1, 0, 0},  {{0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f}, {0.5f, 0.5f, 0.5f}}},
     {{-1, 0, 0}, {{-0.5f, -0.5f, -0.5f}, {-0.5f, -0.5f, 0.5f}, {-0.5f, 0.5f, 0.5f}, {-0.5f, 0.5f, -0.5f}}},
@@ -23,6 +25,7 @@ const FaceDef kFaces[6] = {
     {{0, 0, -1}, {{0.5f, -0.5f, -0.5f}, {-0.5f, -0.5f, -0.5f}, {-0.5f, 0.5f, -0.5f}, {0.5f, 0.5f, -0.5f}}},
 };
 
+// 四个角对应的贴图坐标
 const glm::vec2 kUVs[4] = {
     {0.0f, 0.0f},
     {1.0f, 0.0f},
@@ -30,10 +33,11 @@ const glm::vec2 kUVs[4] = {
     {0.0f, 1.0f},
 };
 
-constexpr int kStride = sizeof(EntityRenderer::Vertex);
+constexpr int kStride = sizeof(EntityRenderer::Vertex); // 一个顶点字节数
 
 } // namespace
 
+// 核心：加载实体着色器，创建 VAO/VBO 并声明顶点字段
 bool EntityRenderer::init(std::string& error) {
     if (!m_shader.load(assetPath("shaders/entity.vert"), assetPath("shaders/entity.frag"), error)) {
         return false;
@@ -48,19 +52,19 @@ bool EntityRenderer::init(std::string& error) {
 
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, kStride,
-                          reinterpret_cast<void*>(offsetof(Vertex, pos)));
+                          reinterpret_cast<void*>(offsetof(Vertex, pos))); // 位置
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, kStride,
-                          reinterpret_cast<void*>(offsetof(Vertex, normal)));
+                          reinterpret_cast<void*>(offsetof(Vertex, normal))); // 法线
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, kStride,
-                          reinterpret_cast<void*>(offsetof(Vertex, uv)));
+                          reinterpret_cast<void*>(offsetof(Vertex, uv))); // 贴图坐标
     glEnableVertexAttribArray(3);
     glVertexAttribPointer(3, 1, GL_FLOAT, GL_FALSE, kStride,
-                          reinterpret_cast<void*>(offsetof(Vertex, layer)));
+                          reinterpret_cast<void*>(offsetof(Vertex, layer))); // 贴图层
     glEnableVertexAttribArray(4);
     glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, kStride,
-                          reinterpret_cast<void*>(offsetof(Vertex, tint)));
+                          reinterpret_cast<void*>(offsetof(Vertex, tint))); // 颜色调
 
     glBindVertexArray(0);
     m_capacity = 512;
@@ -76,9 +80,10 @@ void EntityRenderer::shutdown() {
 }
 
 void EntityRenderer::begin() {
-    m_vertices.clear();
+    m_vertices.clear(); // 清空上一帧待画顶点
 }
 
+// 核心：把一个立方体按六个面拆成顶点，挂到变换矩阵上，攒进列表
 void EntityRenderer::addBox(const glm::mat4& transform, const glm::vec3& size, int layer,
                             const glm::vec3& tint) {
     const glm::vec3 half = size * 0.5f;
@@ -88,18 +93,19 @@ void EntityRenderer::addBox(const glm::mat4& transform, const glm::vec3& size, i
         (void)start;
 
         for (int k = 0; k < 4; ++k) {
-            const glm::vec3 local = face.corners[k] * size;
-            const glm::vec4 world = transform * glm::vec4(local, 1.0f);
+            const glm::vec3 local = face.corners[k] * size; // 缩放后的局部坐标
+            const glm::vec4 world = transform * glm::vec4(local, 1.0f); // 变换到世界坐标
 
             Vertex vertex;
             vertex.pos = glm::vec3(world);
-            vertex.normal = glm::mat3(transform) * face.normal;
+            vertex.normal = glm::mat3(transform) * face.normal; // 法线随变换旋转
             vertex.uv = kUVs[k];
             vertex.layer = static_cast<float>(layer);
             vertex.tint = tint;
             m_vertices.push_back(vertex);
         }
 
+        // 四个角补成两个三角形（索引直接展开成重复顶点）
         const std::uint32_t base = static_cast<std::uint32_t>(m_vertices.size()) - 4;
         m_vertices.push_back(m_vertices[base + 0]);
         m_vertices.push_back(m_vertices[base + 1]);
@@ -112,6 +118,7 @@ void EntityRenderer::addBox(const glm::mat4& transform, const glm::vec3& size, i
     (void)half;
 }
 
+// 核心：把攒好的所有实体顶点上传缓冲，设置光照/雾参数后一次性画出来
 void EntityRenderer::flush(const glm::mat4& viewProjection, const glm::vec3& cameraPos,
                            const glm::vec3& sunDir, const glm::vec3& sunColor,
                            const glm::vec3& ambient, const glm::vec3& fogColor,
@@ -132,7 +139,7 @@ void EntityRenderer::flush(const glm::mat4& viewProjection, const glm::vec3& cam
     glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
 
     const std::size_t bytes = m_vertices.size() * sizeof(Vertex);
-    if (m_vertices.size() > m_capacity) {
+    if (m_vertices.size() > m_capacity) { // 装不下就扩容
         m_capacity = m_vertices.size() * 2;
         glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(m_capacity * sizeof(Vertex)),
                      nullptr, GL_DYNAMIC_DRAW);
